@@ -1,0 +1,147 @@
+openapi: 3.0.0
+info:
+  title: Multi-User Todo API
+  version: 1.0.0
+  description: API for managing todos with user isolation.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TodoRead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        is_completed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - is_completed
+
+    TodoCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+      required:
+        - title
+
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        is_completed:
+          type: boolean
+    
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+
+security:
+  - BearerAuth: []
+
+paths:
+  /todos:
+    get:
+      summary: List Todos
+      description: Retrieve all todos belonging to the authenticated user.
+      responses:
+        '200':
+          description: List of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoRead'
+        '401':
+          description: Unauthorized
+    
+    post:
+      summary: Create Todo
+      description: Create a new todo for the authenticated user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoRead'
+        '401':
+          description: Unauthorized
+
+  /todos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    
+    get:
+      summary: Get Todo
+      description: Retrieve a specific todo by ID (must belong to user).
+      responses:
+        '200':
+          description: Todo details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoRead'
+        '404':
+          description: Not Found (or Forbidden)
+    
+    patch:
+      summary: Update Todo
+      description: Update a todo's status or title.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoRead'
+        '404':
+          description: Not Found
+    
+    delete:
+      summary: Delete Todo
+      description: Delete a specific todo.
+      responses:
+        '204':
+          description: Deleted (No Content)
+        '404':
+          description: Not Found

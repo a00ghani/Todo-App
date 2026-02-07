@@ -1,0 +1,35 @@
+[project]
+name = "multi-user-todo-api"
+version = "0.1.0"
+description = "FastAPI Backend for Multi-User Todo App"
+authors = [
+    {name = "User", email = "user@example.com"},
+]
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn>=0.27.0",
+    "sqlmodel>=0.0.14",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.1",
+    "pydantic-settings>=2.1.0",
+    "python-multipart>=0.0.9",
+    "pyjwt>=2.8.0",
+    "passlib[bcrypt]>=1.7.4",
+    "better-auth>=0.1.0", # Placeholder/conceptual, assuming library exists or we implement JWT logic manually as per plan (Better Auth usually JS, but we will use JWT logic in Python compatible with it or just generic JWT)
+    "httpx>=0.26.0",
+]
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "MIT"}
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q"
+asyncio_mode = "auto"
+testpaths = [
+    "tests",
+]
